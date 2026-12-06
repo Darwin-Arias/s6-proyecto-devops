@@ -15,7 +15,7 @@ def cliente():
 def test_health_responde_ok():
     r = cliente().get("/health")
     assert r.status_code == 200
-    assert r.get_json()["status"] == "funcionando"
+    assert r.get_json()["status"] == "ok"
 
 
 def test_documentos_devuelve_catalogo():
