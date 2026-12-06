@@ -67,3 +67,4 @@ evidencias/      Capturas del funcionamiento local
 - La API no se publica al equipo anfitrión; solo se expone el frontend (8080).
 - Imágenes con versión específica, API con usuario sin privilegios y `no-new-privileges` en ambos servicios.
 - El pipeline incluye un escaneo opcional de vulnerabilidades (Trivy) y un deploy solo simulado.
+Prueba de pull request para validar el pipeline.
