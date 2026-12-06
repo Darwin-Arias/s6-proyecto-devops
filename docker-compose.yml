@@ -24,7 +24,7 @@ services:
     networks:
       - app_net
 
-  # ---- Frontend Nginx (único servicio publicado: 8080 -> 80) ----
+  # ---- Frontend Nginx (único servicio publicado: 8081 -> 80) ----
   frontend:
     build: ./frontend
     image: s6-frontend:1.0.0

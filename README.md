@@ -31,10 +31,10 @@ docker compose ps
 ## Verificación
 | Qué | Cómo | Resultado esperado |
 |---|---|---|
-| Página web | Abrir http://localhost:8080 | Tabla con el catálogo y "API ok" |
-| Estado de la API | http://localhost:8080/health | `{"status":"ok", ...}` |
+| Página web | Abrir http://localhost:8081 | Tabla con el catálogo y "API ok" |
+| Estado de la API | http://localhost:8081/health | `{"status":"ok", ...}` |
 | Documentos | http://localhost:8080/api/documentos | JSON con los documentos |
-| Filtro por categoría | http://localhost:8080/api/documentos?categoria=Políticas | Solo esa categoría |
+| Filtro por categoría | http://localhost:8081/api/documentos?categoria=Políticas | Solo esa categoría |
 | API no expuesta | http://localhost:5000 | No responde (solo es accesible dentro de la red de Compose) |
 
 Logs: `docker compose logs` · `docker compose logs -f api`
