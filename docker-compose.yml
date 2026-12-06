@@ -1,0 +1,50 @@
+# Arquitectura: Navegador -> frontend (Nginx) -> api (Flask)
+# Ejecutar con:  docker compose up -d --build
+services:
+
+  # ---- API Flask (puerto interno 5000, NO se publica al equipo anfitrión) ----
+  api:
+    build: ./api
+    image: s6-api:1.0.0
+    restart: unless-stopped            # política de reinicio
+    environment:                       # variables de entorno (desde .env)
+      APP_ENV: ${APP_ENV:-local}
+      API_SECRET_KEY: ${API_SECRET_KEY:?Define API_SECRET_KEY en el archivo .env}
+    expose:
+      - "5000"                         # visible solo dentro de la red de Compose
+    volumes:
+      - api_logs:/app/logs             # volumen para conservar los registros
+    healthcheck:                       # comprueba que /health responda
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:5000/health')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+    security_opt:
+      - no-new-privileges:true         # evita elevación de privilegios
+    networks:
+      - app_net
+
+  # ---- Frontend Nginx (único servicio publicado: 8080 -> 80) ----
+  frontend:
+    build: ./frontend
+    image: s6-frontend:1.0.0
+    restart: unless-stopped
+    ports:
+      - "${FRONTEND_PORT:-8080}:80"
+    volumes:
+      - ./config/nginx.conf:/etc/nginx/conf.d/default.conf:ro   # configuración de Nginx
+    depends_on:
+      api:
+        condition: service_healthy     # espera a que la API esté saludable
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - app_net
+
+# Red interna: los servicios se encuentran por nombre ("api")
+networks:
+  app_net:
+
+# Volumen persistente para los logs de la API
+volumes:
+  api_logs:

@@ -1,0 +1,12 @@
+# Variables locales con valores reales
+.env
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Registros y archivos temporales
+*.log
+.DS_Store

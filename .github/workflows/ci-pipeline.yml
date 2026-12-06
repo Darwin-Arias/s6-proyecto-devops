@@ -1,0 +1,78 @@
+name: CI Pipeline - Catalogo de documentos
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  # 1) Construcción de las imágenes de frontend y API
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Crear .env de prueba desde el ejemplo (valores ficticios)
+        run: cp .env.example .env
+      - name: Construir imágenes
+        run: docker compose build
+
+  # 2) Pruebas automatizadas de la API
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Configurar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar dependencias
+        run: pip install -r api/requirements-dev.txt
+      - name: Ejecutar pruebas
+        run: python -m pytest api/tests -v
+
+  # 3) Validación de la configuración de Docker Compose
+  validate-config:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Crear .env de prueba desde el ejemplo
+        run: cp .env.example .env
+      - name: Validar docker-compose.yml
+        run: docker compose config
+
+  # 4) Escaneo de vulnerabilidades (opcional, no detiene el pipeline)
+  security-scan:
+    runs-on: ubuntu-latest
+    needs: build
+    continue-on-error: true
+    steps:
+      - name: Descargar código
+        uses: actions/checkout@v4
+      - name: Construir imágenes
+        run: |
+          cp .env.example .env
+          docker compose build
+      - name: Escanear imágenes con Trivy
+        run: |
+          for img in s6-api:1.0.0 s6-frontend:1.0.0; do
+            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
+              aquasec/trivy:0.58.0 image --severity HIGH,CRITICAL --exit-code 0 "$img"
+          done
+
+  # 5) Despliegue SIMULADO: solo muestra el procedimiento, no publica nada
+  deploy-simulado:
+    runs-on: ubuntu-latest
+    needs: [build, test, validate-config]
+    steps:
+      - name: Mostrar procedimiento de despliegue (simulado)
+        run: |
+          echo "=== DEPLOY SIMULADO ==="
+          echo "En un servidor real se ejecutaría:"
+          echo "  docker compose pull"
+          echo "  docker compose up -d --build"
+          echo "  docker compose ps"
+          echo "No se publica nada en servidores externos."

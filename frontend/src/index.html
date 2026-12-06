@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Catálogo de documentos</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+    header { background: #0b5d3b; color: #fff; padding: 20px 32px; }
+    main { max-width: 900px; margin: 24px auto; padding: 0 16px; }
+    .estado { display: inline-block; padding: 4px 12px; border-radius: 12px; font-size: 14px; background: #ddd; }
+    .ok { background: #c8f2d4; } .fallo { background: #f8c9c9; }
+    select { padding: 6px; margin: 12px 0; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { padding: 10px; border-bottom: 1px solid #e3e3e3; text-align: left; }
+    th { background: #e8f0ec; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Catálogo de documentos de consulta</h1>
+    <p>Unidad administrativa · datos simulados</p>
+  </header>
+  <main>
+    <p>Estado de la API: <span id="estado" class="estado">comprobando...</span></p>
+    <label for="categoria">Categoría:</label>
+    <select id="categoria"><option value="">Todas</option></select>
+    <table>
+      <thead><tr><th>ID</th><th>Título</th><th>Categoría</th><th>Versión</th><th>Estado</th></tr></thead>
+      <tbody id="filas"></tbody>
+    </table>
+  </main>
+  <script>
+    const estado = document.getElementById("estado");
+    const filas = document.getElementById("filas");
+    const selector = document.getElementById("categoria");
+
+    async function comprobarEstado() {
+      try {
+        const r = await fetch("/health");
+        const d = await r.json();
+        estado.textContent = "API " + d.status + " (" + d.entorno + ")";
+        estado.className = "estado ok";
+      } catch (e) {
+        estado.textContent = "API sin respuesta";
+        estado.className = "estado fallo";
+      }
+    }
+
+    async function cargarCategorias() {
+      const r = await fetch("/api/categorias");
+      const d = await r.json();
+      d.categorias.forEach(c => {
+        const o = document.createElement("option");
+        o.value = c; o.textContent = c;
+        selector.appendChild(o);
+      });
+    }
+
+    async function cargarDocumentos() {
+      const q = selector.value ? "?categoria=" + encodeURIComponent(selector.value) : "";
+      const r = await fetch("/api/documentos" + q);
+      const d = await r.json();
+      filas.innerHTML = "";
+      d.documentos.forEach(doc => {
+        const tr = document.createElement("tr");
+        [doc.id, doc.titulo, doc.categoria, doc.version, doc.estado].forEach(v => {
+          const td = document.createElement("td");
+          td.textContent = v;
+          tr.appendChild(td);
+        });
+        filas.appendChild(tr);
+      });
+    }
+
+    selector.addEventListener("change", cargarDocumentos);
+    comprobarEstado();
+    cargarCategorias().then(cargarDocumentos);
+  </script>
+</body>
+</html>
