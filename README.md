@@ -2,7 +2,7 @@
 
 Solución local compuesta por un **frontend** (Nginx) y una **API** (Python Flask) que muestra un catálogo simulado de documentos de una unidad administrativa, con su categoría y el estado del servicio. Se ejecuta con Docker Compose, está versionada en GitHub y tiene un pipeline de GitHub Actions.
 
-Flujo: `Navegador → frontend (Nginx, puerto 8080) → api (Flask, puerto interno 5000)`
+Flujo: `Navegador → frontend (Nginx, puerto 8081) → api (Flask, puerto interno 5000)`
 
 ## Requisitos
 - Git
@@ -33,7 +33,7 @@ docker compose ps
 |---|---|---|
 | Página web | Abrir http://localhost:8081 | Tabla con el catálogo y "API ok" |
 | Estado de la API | http://localhost:8081/health | `{"status":"ok", ...}` |
-| Documentos | http://localhost:8080/api/documentos | JSON con los documentos |
+| Documentos | http://localhost:8081/api/documentos | JSON con los documentos |
 | Filtro por categoría | http://localhost:8081/api/documentos?categoria=Políticas | Solo esa categoría |
 | API no expuesta | http://localhost:5000 | No responde (solo es accesible dentro de la red de Compose) |
 
@@ -64,6 +64,6 @@ evidencias/      Capturas del funcionamiento local
 
 ## Seguridad
 - Las credenciales van en `.env` (excluido con `.gitignore`); el repositorio solo incluye `.env.example` con valores ficticios.
-- La API no se publica al equipo anfitrión; solo se expone el frontend (8080).
+- La API no se publica al equipo anfitrión; solo se expone el frontend (8081).
 - Imágenes con versión específica, API con usuario sin privilegios y `no-new-privileges` en ambos servicios.
 - El pipeline incluye un escaneo opcional de vulnerabilidades (Trivy) y un deploy solo simulado.
